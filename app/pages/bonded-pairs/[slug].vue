@@ -32,10 +32,10 @@
           </div>
 
           <div class="details">
-            <p class="pattern-tag" :class="{ reserved: pair.status === 'reserved' }">
-              {{ pair.status === 'reserved' ? 'Reserved' : 'Unique bonded pair' }}
+            <p class="pattern-tag" :class="{ reserved: pair.status === 'reserved', sold: pair.status === 'sold' }">
+              {{ pair.status === 'sold' ? 'Sold' : pair.status === 'reserved' ? 'Reserved' : 'Unique bonded pair' }}
             </p>
-            <h1>{{ pair.name }} for Sale</h1>
+            <h1>{{ pair.status === 'sold' ? pair.name : `${pair.name} for Sale` }}</h1>
             <p class="positioning">{{ bondedPairMorphLabel(pair) }}</p>
             <p class="description">
               {{ pair.description || 'A unique captive-bred bonded pair, sold together only.' }}
@@ -44,7 +44,13 @@
             <div class="meta">
               <span class="price">{{ formatPriceCents(pair.price_cents) }}</span>
               <span class="stock" :class="{ 'stock-out': pair.status !== 'available' }">
-                {{ pair.status === 'available' ? 'Available as a pair' : 'Reserved — not available to buy' }}
+                {{
+                  pair.status === 'sold'
+                    ? 'Already sold'
+                    : pair.status === 'available'
+                      ? 'Available as a pair'
+                      : 'Reserved — not available to buy'
+                }}
               </span>
             </div>
 
@@ -57,6 +63,7 @@
 
             <div class="actions">
               <button
+                v-if="pair.status !== 'sold'"
                 class="btn"
                 type="button"
                 :disabled="pair.status !== 'available'"
@@ -287,6 +294,11 @@ function addToCart() {
 .pattern-tag.reserved {
   background: rgba(120, 53, 15, 0.92);
   color: #ffedd5;
+}
+
+.pattern-tag.sold {
+  background: rgba(51, 65, 85, 0.95);
+  color: #e2e8f0;
 }
 
 h1 {

@@ -1,8 +1,13 @@
-import { enrichBondedPair, isShopVisibleBondedPair } from '#shared/bondedPairs.js'
+import {
+  enrichBondedPair,
+  isPublicBondedPair,
+  isShopVisibleBondedPair,
+  selectPublicBondedPairs,
+} from '#shared/bondedPairs.js'
 import { useSupabaseAdmin } from './supabaseAdmin.js'
 
 const BONDED_PAIR_COLUMNS =
-  'id, slug, name, male_morph, female_morph, description, price_cents, status, image_url, video_path, video_poster_path, bonded_on, tank_label, sort_order'
+  'id, slug, name, male_morph, female_morph, description, price_cents, status, image_url, video_path, video_poster_path, bonded_on, tank_label, sort_order, created_at, updated_at'
 
 const LOCAL_PREVIEW_PAIRS = [
   {
@@ -46,9 +51,9 @@ function catalogError(statusMessage, error) {
   })
 }
 
-export async function fetchBondedPairsCatalog({ includeSold = false } = {}) {
+async function loadBondedPairs() {
   if (!hasSupabaseConfig()) {
-    return getLocalPreviewPairs().filter((pair) => includeSold || isShopVisibleBondedPair(pair))
+    return getLocalPreviewPairs()
   }
 
   const supabase = useSupabaseAdmin()
@@ -63,14 +68,20 @@ export async function fetchBondedPairsCatalog({ includeSold = false } = {}) {
   }
 
   const supabaseUrl = supabasePublicUrl()
-  return (data || [])
-    .map((row) => enrichBondedPair(row, supabaseUrl))
-    .filter((pair) => includeSold || isShopVisibleBondedPair(pair))
+  return (data || []).map((row) => enrichBondedPair(row, supabaseUrl))
+}
+
+export async function fetchBondedPairsCatalog({ publicListing = false } = {}) {
+  const pairs = await loadBondedPairs()
+  if (publicListing) return selectPublicBondedPairs(pairs)
+  return pairs.filter((pair) => isShopVisibleBondedPair(pair))
 }
 
 export async function fetchBondedPairBySlug(slug) {
-  const catalog = await fetchBondedPairsCatalog()
-  return catalog.find((pair) => pair.slug === slug) || null
+  const pairs = await loadBondedPairs()
+  const pair = pairs.find((item) => item.slug === slug) || null
+  if (!isPublicBondedPair(pair)) return null
+  return pair
 }
 
 export async function fetchBondedPairsByIds(ids) {

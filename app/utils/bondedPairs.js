@@ -4,12 +4,16 @@ export function bondedPairImageAlt(pair) {
 
 export function bondedPairSeoTitle(pair) {
   if (!pair?.name) return 'Bonded Clownfish Pair for Sale'
+  if (pair.status === 'sold') return pair.name
   return `${pair.name} for Sale`
 }
 
 export function bondedPairSeoDescription(pair) {
   if (!pair?.name) {
     return 'Unique WYSIWYG bonded clownfish pairs. What you see is what you get, with UPS or FedEx overnight shipping Monday through Thursday and a 3-day live guarantee.'
+  }
+  if (pair.status === 'sold') {
+    return `${pair.name} has already sold. The photo or video shows the exact pair that went to a customer.`
   }
   return `Unique WYSIWYG ${pair.name}. What you see is what you get — the exact bonded pair shown. 3-day live guarantee, UPS or FedEx overnight shipping Monday through Thursday.`
 }
@@ -61,6 +65,11 @@ export function quickFactsForBondedPair(pair) {
 }
 
 export function wysiwygNote(pair) {
+  if (pair?.status === 'sold') {
+    return pair?.video_url
+      ? 'This pair has already sold. The video shows the exact pair that went to a customer.'
+      : 'This pair has already sold. The photo shows the exact pair that went to a customer.'
+  }
   if (pair?.video_url) {
     return 'Each pair is unique. The video shows the exact pair you receive — what you see is what you get.'
   }

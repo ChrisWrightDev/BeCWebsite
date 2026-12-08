@@ -6,7 +6,7 @@
         <h1>Bonded Clownfish Pairs for Sale</h1>
         <p>
           Each bonded pair is one of a kind. The video or photo on a listing is the exact pair you
-          receive — what you see is what you get.
+          receive — what you see is what you get. Pairs marked sold have already gone to new homes.
         </p>
       </header>
 
@@ -41,9 +41,9 @@
       </div>
 
       <div v-else class="grid">
-        <article v-for="pair in pairs" :key="pair.id" class="card">
-          <div class="badge" :class="{ reserved: pair.status === 'reserved' }">
-            {{ pair.status === 'reserved' ? 'Reserved' : 'Available' }}
+        <article v-for="pair in pairs" :key="pair.id" class="card" :class="{ sold: pair.status === 'sold' }">
+          <div class="badge" :class="{ reserved: pair.status === 'reserved', sold: pair.status === 'sold' }">
+            {{ pair.status === 'sold' ? 'Sold' : pair.status === 'reserved' ? 'Reserved' : 'Available' }}
           </div>
 
           <NuxtLink :to="`/bonded-pairs/${pair.slug}`" class="image-link">
@@ -69,13 +69,20 @@
           <div class="meta">
             <span class="price">{{ formatPriceCents(pair.price_cents) }}</span>
             <span class="stock" :class="{ 'stock-out': pair.status !== 'available' }">
-              {{ pair.status === 'available' ? 'Ready to ship as a pair' : 'Reserved' }}
+              {{
+                pair.status === 'sold'
+                  ? 'Already sold'
+                  : pair.status === 'available'
+                    ? 'Ready to ship as a pair'
+                    : 'Reserved'
+              }}
             </span>
           </div>
 
-          <div class="card-actions">
+          <div class="card-actions" :class="{ single: pair.status === 'sold' }">
             <NuxtLink :to="`/bonded-pairs/${pair.slug}`" class="btn btn-secondary">View pair</NuxtLink>
             <button
+              v-if="pair.status !== 'sold'"
               class="btn"
               type="button"
               :disabled="pair.status !== 'available'"
@@ -293,6 +300,15 @@ function addToCart(pair) {
   color: #ffedd5;
 }
 
+.badge.sold {
+  background: rgba(51, 65, 85, 0.95);
+  color: #e2e8f0;
+}
+
+.card.sold {
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
 .image-link {
   display: block;
   text-decoration: none;
@@ -360,6 +376,10 @@ h2 {
   grid-template-columns: 1fr 1fr;
   gap: 0.65rem;
   margin-top: 0.75rem;
+}
+
+.card-actions.single {
+  grid-template-columns: 1fr;
 }
 
 .btn {
